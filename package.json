@@ -1,0 +1,22 @@
+{
+  "name": "digital-fireplace-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for embeddable pixel-art digital fireplaces. Brought to you by Good Feels.",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node dist/index.js",
+    "build": "tsc",
+    "serve": "node public/server.js",
+    "clean": "rm -rf dist"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
