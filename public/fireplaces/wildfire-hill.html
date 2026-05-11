@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wildfire Hill · Digital Fireplace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A distant orange wildfire glow behind a hill silhouette. Brought to you by Good Feels.">
+<style>
+  body { background: #08090c; }
+  .scene {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background:
+      linear-gradient(#070910 0 55%, #110c0a 55% 100%);
+  }
+  .stars {
+    position: absolute;
+    inset: 0 0 44% 0;
+    background:
+      radial-gradient(circle at 14% 22%, #b8aa8a 0 1px, transparent 2px),
+      radial-gradient(circle at 31% 14%, #776f60 0 1px, transparent 2px),
+      radial-gradient(circle at 48% 28%, #9c9070 0 1px, transparent 2px),
+      radial-gradient(circle at 76% 18%, #807762 0 1px, transparent 2px),
+      radial-gradient(circle at 88% 34%, #b8aa8a 0 1px, transparent 2px);
+  }
+  #fire {
+    position: absolute;
+    left: 50%; bottom: 25%;
+    width: min(760px, 105vw);
+    height: 220px;
+    transform: translateX(-50%);
+    opacity: 0.72;
+  }
+  .hill-back, .hill-front {
+    position: absolute;
+    left: -8%; right: -8%; bottom: 0;
+    background: #070807;
+    border-top: 5px solid #11100c;
+  }
+  .hill-back {
+    height: 42%;
+    clip-path: polygon(0 45%, 18% 30%, 38% 46%, 58% 24%, 77% 40%, 100% 28%, 100% 100%, 0 100%);
+    background: #0c100c;
+  }
+  .hill-front {
+    height: 30%;
+    clip-path: polygon(0 30%, 16% 45%, 34% 34%, 55% 48%, 72% 35%, 100% 50%, 100% 100%, 0 100%);
+    background: #050605;
+  }
+  .trees {
+    position: absolute;
+    left: 0; right: 0; bottom: 27%;
+    height: 80px;
+    background:
+      linear-gradient(135deg, transparent 0 45%, #030403 45% 55%, transparent 55%) 0 0 / 38px 80px repeat-x;
+    opacity: 0.9;
+  }
+  .lookout {
+    position: absolute;
+    right: 16%;
+    bottom: 31%;
+    width: 50px; height: 68px;
+  }
+  .lookout::before {
+    content: "";
+    position: absolute;
+    left: 8px; right: 8px; top: 0;
+    height: 26px;
+    background: #030403;
+    border: 4px solid #0d0d0a;
+  }
+  .lookout::after {
+    content: "";
+    position: absolute;
+    left: 13px; right: 13px; bottom: 0;
+    height: 42px;
+    background:
+      linear-gradient(70deg, transparent 0 43%, #030403 43% 57%, transparent 57%),
+      linear-gradient(-70deg, transparent 0 43%, #030403 43% 57%, transparent 57%);
+  }
+  .heat {
+    position: absolute;
+    left: 0; right: 0; bottom: 38%;
+    height: 8px;
+    background: #db6c24;
+    opacity: 0.28;
+    animation: pulse 3.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.5; transform: scaleY(1.8); } }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="stars"></div>
+  <canvas id="fire" width="760" height="220"></canvas>
+  <div class="heat"></div>
+  <div class="hill-back"></div>
+  <div class="trees"></div>
+  <div class="lookout"></div>
+  <div class="hill-front"></div>
+</div>
+<script type="module">
+  import { PixelFire, PALETTES } from "./lib/fire.js";
+  import { mountChrome } from "./lib/chrome.js";
+
+  const fire = new PixelFire(document.getElementById("fire"), {
+    palette: PALETTES.forge,
+    scale: 8,
+    intensity: 0.72,
+  });
+  fire.setSource(Array.from({ length: fire.cols }, (_, x) => {
+    const n = x / fire.cols;
+    return (n > 0.08 && n < 0.94 && Math.random() > 0.18) ? 1 : 0;
+  }));
+  fire.setMask((x, y) => {
+    const n = x / fire.cols;
+    const ridge = fire.rows * (0.72 + Math.sin(n * Math.PI * 5) * 0.08);
+    return y > fire.rows * 0.16 && y < ridge;
+  });
+  fire.start();
+
+  setInterval(() => {
+    fire.setIntensity(0.58 + Math.random() * 0.22);
+  }, 1200);
+
+  mountChrome({ title: "wildfire hill", mood: "distant orange line · dark ridge · beautiful warning" });
+</script>
+</body>
+</html>

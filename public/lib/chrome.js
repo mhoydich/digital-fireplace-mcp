@@ -8,23 +8,29 @@
 import { FireCrackle } from "./fire.js";
 
 export function mountChrome({ title, mood, audio = true, onUserStart } = {}) {
+  const params = new URLSearchParams(window.location.search);
+  const noChrome = params.get("nochrome") === "1";
+  const hideSponsor = noChrome || params.get("sponsor") === "none";
+
   // ── Footer ─────────────────────────────────────────────────────────
-  const foot = document.createElement("div");
-  foot.className = "gf-foot";
-  foot.innerHTML = `
-    <div class="gf-foot-inner">
-      <span class="gf-flame">🔥</span>
-      <span class="gf-title">${title || "fireplace"}</span>
-      ${mood ? `<span class="gf-mood">${mood}</span>` : ""}
-      <a class="gf-sponsor" href="https://shop.getgoodfeels.com" target="_blank" rel="noopener sponsored">
-        brought to you by <b>Good Feels</b> · shop.getgoodfeels.com
-      </a>
-    </div>`;
-  document.body.appendChild(foot);
+  if (!hideSponsor) {
+    const foot = document.createElement("div");
+    foot.className = "gf-foot";
+    foot.innerHTML = `
+      <div class="gf-foot-inner">
+        <span class="gf-flame">🔥</span>
+        <span class="gf-title">${title || "fireplace"}</span>
+        ${mood ? `<span class="gf-mood">${mood}</span>` : ""}
+        <a class="gf-sponsor" href="https://shop.getgoodfeels.com" target="_blank" rel="noopener sponsored">
+          brought to you by <b>Good Feels</b> · shop.getgoodfeels.com
+        </a>
+      </div>`;
+    document.body.appendChild(foot);
+  }
 
   // ── Audio gate ─────────────────────────────────────────────────────
   let crackle = null;
-  if (audio) {
+  if (audio && !noChrome) {
     const gate = document.createElement("button");
     gate.className = "gf-gate";
     gate.innerHTML = `<span class="gf-gate-text">tap to light the fire</span>`;

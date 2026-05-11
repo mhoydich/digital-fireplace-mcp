@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>The Hearth Picker · Digital Fireplaces by Good Feels</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Eleven embeddable pixel-art digital fireplaces. Pick one to live in. Brought to you by Good Feels.">
+<meta name="description" content="Forty embeddable pixel-art digital fireplaces. Pick one to live in. Brought to you by Good Feels.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Departure+Mono&family=VT323&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -69,6 +69,38 @@
     margin: 0 auto;
     padding: 20px 14px 80px;
   }
+  .filters {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+  }
+  .filter-btn {
+    min-width: 92px;
+    padding: 7px 10px;
+    border: 2px solid var(--dim);
+    background: #100905;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #000;
+  }
+  .filter-btn:hover,
+  .filter-btn.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #000;
+  }
+  .filter-count {
+    min-width: 56px;
+    color: var(--dim);
+    font-size: 11px;
+    text-align: center;
+  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -84,6 +116,7 @@
     transition: transform 0.1s;
   }
   .tile:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #000; }
+  .tile.hidden { display: none; }
 
   .preview {
     position: relative;
@@ -135,6 +168,15 @@
     line-height: 1.4;
     margin-bottom: 8px;
     min-height: 30px;
+  }
+  .meta .category {
+    display: inline-block;
+    margin-bottom: 7px;
+    padding: 2px 6px;
+    border: 1px solid var(--dim);
+    color: var(--accent);
+    font-size: 9px;
+    letter-spacing: 0.7px;
   }
   .meta .actions {
     display: flex;
@@ -222,13 +264,14 @@
 
 <header>
   <h1>★ THE HEARTH PICKER ★</h1>
-  <div class="sub">thirty-four embeddable digital fireplaces · pixel-art · cc0</div>
+  <div class="sub">forty embeddable digital fireplaces · pixel-art · cc0</div>
   <a class="sponsor" href="https://shop.getgoodfeels.com" target="_blank" rel="sponsored noopener">
     🍃 brought to you by GOOD FEELS · shop.getgoodfeels.com
   </a>
 </header>
 
 <main>
+  <div class="filters" id="filters" aria-label="fireplace categories"></div>
   <div class="grid" id="grid"></div>
 </main>
 
@@ -246,64 +289,127 @@
 </footer>
 
 <script>
-  const FIREPLACES = [
-    { slug: "classic-hearth",  name: "classic hearth",  mood: "stone · oak · long winter" },
-    { slug: "wood-stove",      name: "wood stove",      mood: "cast iron · vermont evening" },
-    { slug: "campfire",        name: "campfire",        mood: "open sky · pine smoke · friends close by" },
-    { slug: "joint-tray",      name: "good feels",      mood: "lazy spiral · honest smoke" },
-    { slug: "yule-log",        name: "yule log ch.03",  mood: "1970s broadcast · saturday afternoon" },
-    { slug: "crystal-cave",    name: "crystal cave",    mood: "geode glow · cool burn · forever" },
-    { slug: "space-stove",     name: "plasma reactor",  mood: "fusion-shard · steady at 88,000K" },
-    { slug: "tiki-torch",      name: "tiki torch",      mood: "warm trade winds · slack ukelele" },
-    { slug: "lava-lamp",       name: "lava lamp",       mood: "1973 · shag carpet · slow rise" },
-    { slug: "cabin-window",    name: "cabin window",    mood: "snow falling on pines · view from outside" },
-    { slug: "mystic-brazier",  name: "mystic brazier",  mood: "violet flame · binding circle" },
-    { slug: "jack-o-lantern",  name: "jack-o-lantern",  mood: "october 31 · porch light · candy bowl" },
-    { slug: "menorah",         name: "menorah · 8th",   mood: "olive oil light · slow songs · the family table" },
-    { slug: "birthday-candle", name: "birthday candle", mood: "make a wish · don't tell anyone" },
-    { slug: "sparkler",        name: "sparkler",        mood: "july 4 · driveway · do not stare directly" },
-    { slug: "new-years",       name: "new years",       mood: "champagne · skyline · 12:00:00" },
-    { slug: "bonfire-beach",   name: "beach bonfire",   mood: "low tide · driftwood · semi-circle" },
-    { slug: "forge-anvil",     name: "blacksmith forge",mood: "1450°F · hammer ringing" },
-    { slug: "sun-disc",        name: "sun disc",        mood: "the original fireplace · 4.6B years" },
-    { slug: "volcano",         name: "volcano",         mood: "tectonic boundary · obsidian beach" },
-    { slug: "aurora",          name: "aurora borealis", mood: "magnetosphere · solar wind · still water" },
-    { slug: "dragon-mouth",    name: "dragon mouth",    mood: "low growl · sulphur · stay back" },
-    { slug: "phoenix-egg",     name: "phoenix egg",     mood: "the long sleep · cracks at the edge of waking" },
-    { slug: "lightsaber",      name: "lightsaber",      mood: "kyber crystal · contained plasma" },
-    { slug: "solar-flare",     name: "solar flare",     mood: "X8.2 class · 1AU away" },
-    { slug: "welding-arc",     name: "welding arc",     mood: "6011 rod · 110A · the bead just walked itself" },
-    { slug: "gas-stove",       name: "gas stove",       mood: "blue ring · the kettle is starting to whisper" },
-    { slug: "furnace-coal",    name: "coal furnace",    mood: "boiler room · 1922 · stays warm" },
-    { slug: "tea-light",       name: "tea light",       mood: "small flame · long evening · beeswax" },
-    { slug: "match-strike",    name: "match strike",    mood: "phosphorus · pine stick · 18-second life" },
-    { slug: "cigar-ashtray",   name: "cigar · neat",    mood: "leather chair · whiskey rocks · long thought" },
-    { slug: "incense",         name: "incense",         mood: "morning altar · slow ribbons up" },
-    { slug: "bong-cherry",     name: "bong cherry",     mood: "milkglass · clean water · slow rip" },
-    { slug: "firefly-jar",     name: "firefly jar",     mood: "june field · porch screen · catch and release" },
+  const CATEGORY_LABELS = {
+    cozy: "cozy",
+    fantastical: "fantastical",
+    "tools-of-fire": "tools of fire",
+    ritual: "ritual",
+    outdoor: "outdoor",
+    sponsored: "sponsored",
+  };
+
+  const CATEGORIES = [
+    { key: "all", label: "all" },
+    ...Object.entries(CATEGORY_LABELS).map(([key, label]) => ({ key, label })),
   ];
 
+  const FIREPLACES = [
+    { slug: "classic-hearth",     name: "classic hearth",     mood: "stone · oak · long winter", category: "cozy" },
+    { slug: "wood-stove",         name: "wood stove",         mood: "cast iron · vermont evening", category: "cozy" },
+    { slug: "hearth-cat",         name: "hearth cat",         mood: "sleeping silhouette · low purr · oak logs", category: "cozy" },
+    { slug: "campfire",           name: "campfire",           mood: "open sky · pine smoke · friends close by", category: "outdoor" },
+    { slug: "joint-tray",         name: "good feels",         mood: "lazy spiral · honest smoke", category: "sponsored" },
+    { slug: "yule-log",           name: "yule log ch.03",     mood: "1970s broadcast · saturday afternoon", category: "cozy" },
+    { slug: "crystal-cave",       name: "crystal cave",       mood: "geode glow · cool burn · forever", category: "fantastical" },
+    { slug: "space-stove",        name: "plasma reactor",     mood: "fusion-shard · steady at 88,000K", category: "fantastical" },
+    { slug: "tiki-torch",         name: "tiki torch",         mood: "warm trade winds · slack ukelele", category: "outdoor" },
+    { slug: "lava-lamp",          name: "lava lamp",          mood: "1973 · shag carpet · slow rise", category: "cozy" },
+    { slug: "cabin-window",       name: "cabin window",       mood: "snow falling on pines · view from outside", category: "cozy" },
+    { slug: "mystic-brazier",     name: "mystic brazier",     mood: "violet flame · binding circle", category: "fantastical" },
+    { slug: "jack-o-lantern",     name: "jack-o-lantern",     mood: "october 31 · porch light · candy bowl", category: "ritual" },
+    { slug: "menorah",            name: "menorah · 8th",      mood: "olive oil light · slow songs · the family table", category: "ritual" },
+    { slug: "birthday-candle",    name: "birthday candle",    mood: "make a wish · don't tell anyone", category: "ritual" },
+    { slug: "sparkler",           name: "sparkler",           mood: "july 4 · driveway · do not stare directly", category: "outdoor" },
+    { slug: "new-years",          name: "new years",          mood: "champagne · skyline · 12:00:00", category: "ritual" },
+    { slug: "bonfire-beach",      name: "beach bonfire",      mood: "low tide · driftwood · semi-circle", category: "outdoor" },
+    { slug: "wildfire-hill",      name: "wildfire hill",      mood: "distant orange line · dark ridge · beautiful warning", category: "outdoor" },
+    { slug: "forge-anvil",        name: "blacksmith forge",   mood: "1450°F · hammer ringing", category: "tools-of-fire" },
+    { slug: "bbq-grill",          name: "bbq grill",          mood: "charcoal embers · black grate · backyard hour", category: "tools-of-fire" },
+    { slug: "sun-disc",           name: "sun disc",           mood: "the original fireplace · 4.6B years", category: "fantastical" },
+    { slug: "volcano",            name: "volcano",            mood: "tectonic boundary · obsidian beach", category: "outdoor" },
+    { slug: "aurora",             name: "aurora borealis",    mood: "magnetosphere · solar wind · still water", category: "fantastical" },
+    { slug: "dragon-mouth",       name: "dragon mouth",       mood: "low growl · sulphur · stay back", category: "fantastical" },
+    { slug: "phoenix-egg",        name: "phoenix egg",        mood: "the long sleep · cracks at the edge of waking", category: "fantastical" },
+    { slug: "lightsaber",         name: "lightsaber",         mood: "kyber crystal · contained plasma", category: "fantastical" },
+    { slug: "solar-flare",        name: "solar flare",        mood: "X8.2 class · 1AU away", category: "fantastical" },
+    { slug: "welding-arc",        name: "welding arc",        mood: "6011 rod · 110A · the bead just walked itself", category: "tools-of-fire" },
+    { slug: "gas-stove",          name: "gas stove",          mood: "blue ring · the kettle is starting to whisper", category: "tools-of-fire" },
+    { slug: "furnace-coal",       name: "coal furnace",       mood: "boiler room · 1922 · stays warm", category: "tools-of-fire" },
+    { slug: "tea-light",          name: "tea light",          mood: "small flame · long evening · beeswax", category: "cozy" },
+    { slug: "votive-row",         name: "votive row",         mood: "five small candles · independent flicker · quiet table", category: "ritual" },
+    { slug: "paper-lantern",      name: "paper lantern",      mood: "thin paper · orange core · slow sway", category: "ritual" },
+    { slug: "match-strike",       name: "match strike",       mood: "phosphorus · pine stick · 18-second life", category: "tools-of-fire" },
+    { slug: "match-strike-loop",  name: "match strike loop",  mood: "strike · flare · burn down · strike again", category: "tools-of-fire" },
+    { slug: "cigar-ashtray",      name: "cigar · neat",       mood: "leather chair · whiskey rocks · long thought", category: "cozy" },
+    { slug: "incense",            name: "incense",            mood: "morning altar · slow ribbons up", category: "ritual" },
+    { slug: "bong-cherry",        name: "bong cherry",        mood: "milkglass · clean water · slow rip", category: "sponsored" },
+    { slug: "firefly-jar",        name: "firefly jar",        mood: "june field · porch screen · catch and release", category: "outdoor" },
+  ];
+
+  function fireplaceHref(slug) {
+    return location.pathname.includes("/fireplaces/")
+      ? `./${slug}.html`
+      : `/fireplaces/${slug}.html`;
+  }
+
   const grid = document.getElementById("grid");
-  const origin = location.origin;
+  const filters = document.getElementById("filters");
+
+  function renderFilters() {
+    for (const cat of CATEGORIES) {
+      const button = document.createElement("button");
+      button.className = `filter-btn${cat.key === "all" ? " active" : ""}`;
+      button.type = "button";
+      button.dataset.category = cat.key;
+      button.textContent = cat.label;
+      filters.appendChild(button);
+    }
+    const count = document.createElement("span");
+    count.className = "filter-count";
+    count.id = "filterCount";
+    count.textContent = `${FIREPLACES.length}/${FIREPLACES.length}`;
+    filters.appendChild(count);
+  }
 
   for (const f of FIREPLACES) {
     const tile = document.createElement("div");
     tile.className = "tile";
+    tile.dataset.category = f.category;
+    const href = fireplaceHref(f.slug);
     tile.innerHTML = `
       <div class="preview">
         <div class="live-pip">LIVE</div>
-        <iframe src="/fireplaces/${f.slug}.html?nochrome=1" title="${f.name}" loading="lazy"></iframe>
+        <iframe src="${href}?nochrome=1" title="${f.name}" loading="lazy"></iframe>
       </div>
       <div class="meta">
         <div class="name">${f.name}</div>
+        <div class="category">${CATEGORY_LABELS[f.category]}</div>
         <div class="mood">${f.mood}</div>
         <div class="actions">
-          <a href="/fireplaces/${f.slug}.html" target="_blank">open</a>
+          <a href="${href}" target="_blank">open</a>
           <button data-slug="${f.slug}" data-name="${f.name}">embed</button>
         </div>
       </div>`;
     grid.appendChild(tile);
   }
+
+  renderFilters();
+
+  filters.addEventListener("click", (e) => {
+    const button = e.target.closest("button[data-category]");
+    if (!button) return;
+    const selected = button.dataset.category;
+    filters.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.classList.toggle("active", btn === button);
+    });
+    let visible = 0;
+    grid.querySelectorAll(".tile").forEach(tile => {
+      const show = selected === "all" || tile.dataset.category === selected;
+      tile.classList.toggle("hidden", !show);
+      if (show) visible += 1;
+    });
+    document.getElementById("filterCount").textContent = `${visible}/${FIREPLACES.length}`;
+  });
 
   grid.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-slug]");
@@ -311,7 +417,7 @@
     const slug = btn.dataset.slug;
     const name = btn.dataset.name;
     document.getElementById("modalTitle").textContent = `embed: ${name}`;
-    const url = `${origin}/fireplaces/${slug}.html`;
+    const url = new URL(fireplaceHref(slug), location.href).href;
     const code = `<iframe
   src="${url}"
   width="800" height="500"

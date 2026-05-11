@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Votive Row · Digital Fireplace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Five pixel-art votive candles flickering independently. Brought to you by Good Feels.">
+<style>
+  body { background: #0b0807; }
+  .scene {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background:
+      linear-gradient(#0e0b0a 0 62%, #090706 62% 100%);
+  }
+  .altar {
+    position: relative;
+    width: min(760px, 94vw);
+    height: min(360px, 70vh);
+  }
+  .shelf {
+    position: absolute;
+    left: 4%; right: 4%; bottom: 12%;
+    height: 48px;
+    background: #211712;
+    border: 5px solid #070504;
+    box-shadow: inset 0 9px 0 #35241a, 0 16px 0 #0a0504;
+  }
+  .candles {
+    position: absolute;
+    left: 5%; right: 5%; bottom: 24%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+  }
+  .votive {
+    position: relative;
+    width: clamp(70px, 14vw, 118px);
+    height: 190px;
+  }
+  .glass {
+    position: absolute;
+    left: 10%; right: 10%; bottom: 0;
+    height: 110px;
+    background: rgba(176, 150, 112, 0.18);
+    border: 4px solid #665441;
+    border-top-color: #9d8a70;
+    box-shadow: inset 0 -18px 0 rgba(30,20,14,0.5), inset 8px 0 0 rgba(255,235,190,0.04);
+  }
+  .wax {
+    position: absolute;
+    left: 15%; right: 15%; bottom: 8px;
+    height: 58px;
+    background: #dcc49b;
+    border: 3px solid #5f4a35;
+    box-shadow: inset -8px -8px 0 #a68a63;
+  }
+  .wick {
+    position: absolute;
+    left: 50%; bottom: 70px;
+    width: 5px; height: 18px;
+    transform: translateX(-50%);
+    background: #1b100c;
+  }
+  .flame {
+    position: absolute;
+    left: 50%; bottom: 76px;
+    width: 64px; height: 96px;
+    transform: translateX(-50%);
+    mix-blend-mode: screen;
+  }
+  .votive:nth-child(2) { transform: translateY(18px); }
+  .votive:nth-child(3) { transform: translateY(-8px); }
+  .votive:nth-child(4) { transform: translateY(12px); }
+  .votive:nth-child(5) { transform: translateY(-2px); }
+  .shine {
+    position: absolute;
+    left: 23%; top: 84px;
+    width: 8px; height: 62px;
+    background: rgba(255,245,210,0.15);
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="altar">
+    <div class="candles">
+      <div class="votive"><canvas class="flame" width="64" height="96"></canvas><div class="wick"></div><div class="glass"><div class="wax"></div><div class="shine"></div></div></div>
+      <div class="votive"><canvas class="flame" width="64" height="96"></canvas><div class="wick"></div><div class="glass"><div class="wax"></div><div class="shine"></div></div></div>
+      <div class="votive"><canvas class="flame" width="64" height="96"></canvas><div class="wick"></div><div class="glass"><div class="wax"></div><div class="shine"></div></div></div>
+      <div class="votive"><canvas class="flame" width="64" height="96"></canvas><div class="wick"></div><div class="glass"><div class="wax"></div><div class="shine"></div></div></div>
+      <div class="votive"><canvas class="flame" width="64" height="96"></canvas><div class="wick"></div><div class="glass"><div class="wax"></div><div class="shine"></div></div></div>
+    </div>
+    <div class="shelf"></div>
+  </div>
+</div>
+<script type="module">
+  import { PixelFire, PALETTES } from "./lib/fire.js";
+  import { mountChrome } from "./lib/chrome.js";
+
+  const flames = [];
+  document.querySelectorAll(".flame").forEach((canvas, index) => {
+    const fire = new PixelFire(canvas, {
+      palette: PALETTES.ember,
+      scale: 4,
+      intensity: 0.48 + index * 0.04,
+    });
+    fire.setSource(Array.from({ length: fire.cols }, (_, x) => Math.abs(x - fire.cols / 2) < 2 ? 1 : 0));
+    fire.setMask((x, y) => {
+      const cx = fire.cols / 2 + Math.sin((y + index) * 0.8) * 0.9;
+      const taper = 1 - y / fire.rows;
+      return Math.abs(x - cx) < 1.5 + taper * 3.8;
+    });
+    fire.start();
+    flames.push(fire);
+  });
+
+  setInterval(() => {
+    flames.forEach((fire, index) => {
+      fire.setIntensity(0.36 + Math.random() * 0.32 + index * 0.025);
+    });
+  }, 420);
+
+  mountChrome({ title: "votive row", mood: "five small candles · independent flicker · quiet table", audio: false });
+</script>
+</body>
+</html>

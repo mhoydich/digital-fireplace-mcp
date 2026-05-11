@@ -106,8 +106,8 @@
   <div class="promo p3"></div>
 </div>
 <script type="module">
-  import { PixelFire, PALETTES } from "/lib/fire.js";
-  import { mountChrome } from "/lib/chrome.js";
+  import { PixelFire, PALETTES } from "./lib/fire.js";
+  import { mountChrome } from "./lib/chrome.js";
   const c = document.getElementById("fire");
   const setSize = () => { const r = c.getBoundingClientRect(); c.width = Math.floor(r.width); c.height = Math.floor(r.height); };
   setSize(); window.addEventListener("resize", setSize);

@@ -69,8 +69,8 @@
   <canvas id="fire" width="320" height="220"></canvas>
 </div>
 <script type="module">
-  import { PixelFire, PALETTES } from "/lib/fire.js";
-  import { mountChrome } from "/lib/chrome.js";
+  import { PixelFire, PALETTES } from "./lib/fire.js";
+  import { mountChrome } from "./lib/chrome.js";
 
   const c = document.getElementById("fire");
   const fire = new PixelFire(c, { palette: PALETTES.hearth, scale: 4, intensity: 1 });

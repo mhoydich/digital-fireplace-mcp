@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hearth Cat · Digital Fireplace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pixel-art hearth with a sleeping cat silhouette. Brought to you by Good Feels.">
+<style>
+  body { background: #130b08; }
+  .scene { position: fixed; inset: 0; overflow: hidden; }
+  .wall {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, #170d08 0 30px, #0d0705 30px 33px),
+      repeating-linear-gradient(90deg, transparent 0 70px, rgba(0,0,0,0.28) 70px 73px),
+      #170d08;
+  }
+  .hearth {
+    position: absolute;
+    left: 50%; bottom: 0;
+    width: min(650px, 96vw);
+    height: 62%;
+    transform: translateX(-50%);
+    background:
+      repeating-linear-gradient(0deg, #2b1f18 0 26px, #0b0705 26px 29px),
+      repeating-linear-gradient(90deg, transparent 0 62px, rgba(0,0,0,0.42) 62px 65px),
+      #231711;
+    border: 6px solid #080504;
+    box-shadow: inset 0 0 0 10px #140c08, inset 0 0 70px #000;
+  }
+  .opening {
+    position: absolute;
+    left: 16%; right: 16%; top: 18%; bottom: 18%;
+    background: #050302;
+    border: 5px solid #0a0604;
+    border-radius: 46% 46% 4px 4px / 24% 24% 4px 4px;
+    overflow: hidden;
+  }
+  #fire {
+    position: absolute;
+    left: 50%; bottom: 19%;
+    width: 310px; height: 210px;
+    transform: translateX(-50%);
+  }
+  .logs {
+    position: absolute;
+    left: 28%; right: 28%; bottom: 20%;
+    height: 22px;
+    background: #65351b;
+    border: 4px solid #1a0d06;
+    box-shadow: 0 -14px 0 -4px #46240f, 0 -25px 0 -8px #75421f;
+  }
+  .rug {
+    position: absolute;
+    left: 50%; bottom: 0;
+    width: min(560px, 92vw);
+    height: 24%;
+    transform: translateX(-50%);
+    background:
+      repeating-linear-gradient(90deg, #5b2117 0 22px, #29110d 22px 27px),
+      #4a1a13;
+    border: 4px solid #0a0504;
+    border-radius: 50% 50% 0 0 / 26% 26% 0 0;
+  }
+  .cat {
+    position: absolute;
+    left: 50%; bottom: 9%;
+    width: min(360px, 70vw);
+    height: 110px;
+    transform: translateX(-50%);
+    animation: breathe 4.8s ease-in-out infinite;
+  }
+  .body {
+    position: absolute;
+    left: 18%; right: 10%; bottom: 0;
+    height: 70px;
+    background: #080605;
+    border-radius: 50% 46% 36% 40% / 58% 58% 34% 34%;
+    box-shadow: inset 0 10px 0 rgba(255,210,140,0.04);
+  }
+  .head {
+    position: absolute;
+    left: 8%; bottom: 12px;
+    width: 82px; height: 64px;
+    background: #070504;
+    border-radius: 42% 42% 36% 36%;
+  }
+  .head::before, .head::after {
+    content: "";
+    position: absolute;
+    top: -16px;
+    width: 24px; height: 28px;
+    background: #070504;
+    clip-path: polygon(50% 0, 0 100%, 100% 100%);
+  }
+  .head::before { left: 8px; }
+  .head::after { right: 8px; }
+  .tail {
+    position: absolute;
+    right: 0; bottom: 16px;
+    width: 96px; height: 26px;
+    border: 18px solid #070504;
+    border-left: 0;
+    border-bottom: 0;
+    border-radius: 0 80px 0 0;
+  }
+  .eye {
+    position: absolute;
+    left: 28px; top: 30px;
+    width: 7px; height: 3px;
+    background: #d6a55a;
+    box-shadow: 24px 0 0 #d6a55a;
+    opacity: 0.45;
+  }
+  @keyframes breathe {
+    0%,100% { transform: translateX(-50%) scaleY(1); }
+    50% { transform: translateX(-50%) scaleY(1.045); }
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="wall"></div>
+  <div class="hearth">
+    <div class="opening"></div>
+    <canvas id="fire" width="310" height="210"></canvas>
+    <div class="logs"></div>
+  </div>
+  <div class="rug"></div>
+  <div class="cat">
+    <div class="tail"></div>
+    <div class="body"></div>
+    <div class="head"><div class="eye"></div></div>
+  </div>
+</div>
+<script type="module">
+  import { PixelFire, PALETTES } from "./lib/fire.js";
+  import { mountChrome } from "./lib/chrome.js";
+
+  const fire = new PixelFire(document.getElementById("fire"), {
+    palette: PALETTES.hearth,
+    scale: 5,
+    intensity: 0.88,
+  });
+  fire.setSource(Array.from({ length: fire.cols }, (_, x) => x > fire.cols * 0.18 && x < fire.cols * 0.82 ? 1 : 0));
+  fire.setMask((x, y) => {
+    const cx = fire.cols / 2;
+    const arch = Math.abs(x - cx) / (fire.cols * 0.42);
+    return y > fire.rows * 0.08 && arch < 1 - y / (fire.rows * 2.2);
+  });
+  fire.start();
+
+  mountChrome({ title: "hearth cat", mood: "sleeping silhouette · low purr · oak logs" });
+</script>
+</body>
+</html>
